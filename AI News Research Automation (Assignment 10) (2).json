@@ -1,0 +1,444 @@
+{
+  "name": "AI News Research Automation (Assignment 10)",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "ai-news",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1248,
+        -272
+      ],
+      "id": "7fdc404e-0758-46df-8230-dcb8899b898d",
+      "name": "Webhook",
+      "webhookId": "344777d6-8ce5-4373-905f-1d58b0f95b0c"
+    },
+    {
+      "parameters": {
+        "url": "https://gnews.io/api/v4/search",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "={{ $json.body.topic }}"
+            },
+            {
+              "name": "max",
+              "value": "={{ $json.body.articles }}"
+            },
+            {
+              "name": "apikey",
+              "value": "=YOUR_GNEWS_API_KEY_HERE"
+            },
+            {
+              "name": "lang",
+              "value": "en"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"topic\": \"AI Agents\",\n  \"articles\": 5\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -1040,
+        -272
+      ],
+      "id": "af63b434-fd53-41bb-8cab-1606d99cb8d1",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "articles",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -832,
+        -272
+      ],
+      "id": "f3176097-ca7a-4b4a-bf56-7bb337bf700c",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst results = [];\n\nfor (const item of items) {\n  try {\n    const rawText = item.json.choices[0].message.content;\n    const cleaned = rawText.replace(/```json|```/g, \"\").trim();\n    const parsed = JSON.parse(cleaned);\n\n    results.push({\n      json: {\n        title: item.json.orig_title,\n        source: item.json.orig_source,\n        publishedDate: item.json.orig_publishedAt,\n        url: item.json.orig_url,\n        summary: parsed.summary,\n        key_takeaway: parsed.key_takeaway,\n        category: parsed.category,\n        linkedin_score: parsed.linkedin_score\n      }\n    });\n  } catch (e) {\n    results.push({\n      json: {\n        error: true,\n        message: \"Failed to parse response\",\n        raw: item.json\n      }\n    });\n  }\n}\n\nreturn results;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -256,
+        -272
+      ],
+      "id": "76f93639-f7ff-4788-84a9-ae2621a4e9fa",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1FfbbP5fvRBO3WgiKoKcWw0HaJIwwxcpbfn84B4hCJNU",
+          "mode": "list",
+          "cachedResultName": "AI News Research ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FfbbP5fvRBO3WgiKoKcWw0HaJIwwxcpbfn84B4hCJNU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FfbbP5fvRBO3WgiKoKcWw0HaJIwwxcpbfn84B4hCJNU/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Title": "={{ $('Edit Fields').item.json.title }}",
+            "Source": "={{ $('Edit Fields').item.json.source }}",
+            "Published Date": "={{ $('Edit Fields').item.json.publishedAt }}",
+            "Summary": "={{ $json.summary }}",
+            "Category": "={{ $json.category }}",
+            "LinkedIn Worthiness Score": "={{ $json.linkedin_score }}",
+            "Article URL": "={{ $('Edit Fields').item.json.url }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Source",
+              "displayName": "Source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Published Date",
+              "displayName": "Published Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Summary",
+              "displayName": "Summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LinkedIn Worthiness Score",
+              "displayName": "LinkedIn Worthiness Score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Article URL",
+              "displayName": "Article URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -48,
+        -272
+      ],
+      "id": "1c58c182-4a1e-448f-a85f-a2c536999c6d",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "6wsWit1gxZDBAPPI",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "LinkedIn Worthiness Score",
+              "order": "descending"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        176,
+        -272
+      ],
+      "id": "5cc1de1e-053e-4709-9a57-e6d0ce860b9b",
+      "name": "Sort"
+    },
+    {
+      "parameters": {
+        "maxItems": 3
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        384,
+        -272
+      ],
+      "id": "74416531-713a-4f5e-9283-8ba2667d2db5",
+      "name": "Limit"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"status\": \"success\",\n  \"processed\": {{ $('Split Out').all().length }},\n  \"top3\": {{ JSON.stringify($input.all().map(item => item.json)) }}\n}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        592,
+        -272
+      ],
+      "id": "a5cb89d4-5775-4d3e-9f00-09456387a9ff",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "485a57e0-7927-4fed-99cf-053aac0a6dd7",
+              "name": "orig_title",
+              "value": "={{ $json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "5252e545-1df2-4fb3-b8a9-3747607ec7c1",
+              "name": "orig_source",
+              "value": "={{ $json.source }}",
+              "type": "object"
+            },
+            {
+              "id": "80d4d29c-0c3e-4f6f-92fd-8a272196dc70",
+              "name": "orig_url",
+              "value": "={{ $json.url }}",
+              "type": "string"
+            },
+            {
+              "id": "a1e14e43-9544-4b1c-9155-d6c57ee4c9ed",
+              "name": "orig_publishedAt",
+              "value": "={{ $json.publishedAt }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -624,
+        -272
+      ],
+      "id": "f3eb76d1-37fa-4966-a46e-340361e8da6a",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_GROQ_API_KEY_HERE"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"model\":\"llama-3.3-70b-versatile\",\"max_tokens\":500,\"messages\":[{\"role\":\"user\",\"content\":\"You are analyzing a news article for a LinkedIn AI content calendar. Return ONLY valid JSON, no markdown fences, no preamble, exactly this shape:\\n{\\\"summary\\\": \\\"2-3 sentence summary\\\", \\\"key_takeaway\\\": \\\"one sentence key takeaway\\\", \\\"category\\\": \\\"one of: AI Product, AI Research, Funding, Open Source, Business\\\", \\\"linkedin_score\\\": integer 1-10}\\n\\nArticle Title: Dutch watchdogs urge Europe’s banks to pool buying power against US tech giants\\nArticle Description: Dutch regulators want banks to combine their cloud and AI buying power to negotiate harder with AWS, Azure and Google, warning digital dependency keeps growing.\\nArticle Content: A single European bank haggling with Amazon or Microsoft has almost no leverage. A few hundred of them haggling together might. That, stripped to its essence, is the recommendation Dutch regulators handed their government on Friday, in a report warni... [3653 chars]\"}]}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -448,
+        -272
+      ],
+      "id": "8e507d1e-e319-4553-b8bf-6aa3986fe6ef",
+      "name": "Groq",
+      "alwaysOutputData": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "Qm4SN73oc2HMD0uo",
+          "name": "Header Auth account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Sort",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sort": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Groq",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "e8db2154-0f16-45e7-9d7b-58bf47cda6be",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8369852189d897dd8c80c5ab200291705fef98fd14f5a07cfd16ebb3f08131cd"
+  },
+  "id": "HIL9MXqcVzJWTeG3",
+  "tags": []
+}
